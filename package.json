@@ -1,0 +1,17 @@
+{
+	"name": "moonsync-book-browser",
+	"version": "1.0.0",
+	"description": "The Book Browser view for MoonSync notes on devices that don't run MoonSync",
+	"main": "main.js",
+	"scripts": {
+		"build": "node esbuild.config.mjs production"
+	},
+	"author": "TitanDrive",
+	"license": "MIT",
+	"devDependencies": {
+		"esbuild": "^0.20.0",
+		"obsidian": "^1.10.0",
+		"tslib": "^2.6.0",
+		"typescript": "^5.3.0"
+	}
+}
