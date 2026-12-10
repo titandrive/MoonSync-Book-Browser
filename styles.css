@@ -178,3 +178,45 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 	--icon-size: 12px;
 	--icon-stroke: 2.25px;
 }
+
+/* View tabs (from Daily Journal). On phones Obsidian rounds icon buttons into pills, which turns the selected tab
+   into an oval: use small rounded corners as on desktop, and fill the selected tab with the accent color. */
+.is-mobile .moonsync-book-browser .dj-base-tab {
+	border-radius: var(--radius-s);
+}
+
+.moonsync-book-browser .dj-base-tab {
+	padding: 3px 4px;
+}
+
+.moonsync-book-browser .dj-base-tab.is-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+	--icon-color: var(--text-on-accent);
+	--icon-color-hover: var(--text-on-accent);
+	--icon-color-active: var(--text-on-accent);
+	outline: none;
+	box-shadow: none;
+}
+
+.moonsync-book-browser .dj-base-tab.is-active svg {
+	color: var(--text-on-accent);
+}
+
+.moonsync-book-browser .dj-base-tab.is-active:hover {
+	background-color: var(--interactive-accent-hover);
+}
+
+/* Phones scale toolbar icons up, which crowds the toolbar: desktop-sized icons and tighter buttons there. */
+.is-mobile .moonsync-book-browser .bases-toolbar {
+	--icon-size: var(--icon-m);
+	gap: 0;
+}
+
+.is-mobile .moonsync-book-browser .bases-toolbar :is(.clickable-icon, .text-icon-button) {
+	padding: var(--size-2-2) var(--size-2-3);
+}
+
+.is-mobile .moonsync-book-browser .bases-toolbar .dj-base-tabs {
+	gap: 0;
+}

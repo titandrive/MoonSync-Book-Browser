@@ -1,6 +1,6 @@
-// MoonSync Book Browser: the Book Browser's extras (toolbar search, card badges, Insights tab) for devices that
-// only receive MoonSync's notes through vault sync. MoonSync itself does the syncing, on one device; this plugin
-// never writes to notes. Where MoonSync is enabled it already draws all of this, so this plugin stands down there.
+// MoonSync Book Browser: how MoonSync's Book Browser base looks (toolbar search, card badges, Insights tab), on every
+// device you browse your books on. MoonSync does the syncing and creates the base; this plugin never writes to notes.
+// MoonSync 2.0.23 and earlier drew the Book Browser themselves: where one of those is enabled, this plugin stands down.
 
 import { App, Plugin, PluginSettingTab, Setting, normalizePath } from "obsidian";
 import { BookBrowser } from "./src/browser";
@@ -22,7 +22,7 @@ export default class BookBrowserPlugin extends Plugin {
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
 		this.addSettingTab(new BookBrowserSettingTab(this.app, this));
 		if (this.moonsyncEnabled()) {
-			console.debug("MoonSync Book Browser: MoonSync is enabled here and draws the Book Browser itself");
+			console.debug("MoonSync Book Browser: this MoonSync (before 2.0.24) draws the Book Browser itself");
 			return;
 		}
 		await this.readMoonsyncPath();
@@ -33,9 +33,12 @@ export default class BookBrowserPlugin extends Plugin {
 		return normalizePath(this.settings.browserPath.trim() || this.moonsyncPath);
 	}
 
+	/** An enabled MoonSync from before 2.0.24, which drew the Book Browser (and registered Insights) itself. */
 	moonsyncEnabled(): boolean {
-		const plugins = (this.app as unknown as { plugins?: { enabledPlugins?: Set<string> } }).plugins;
-		return plugins?.enabledPlugins?.has("moonsync") ?? false;
+		const plugins = (this.app as unknown as { plugins?: { enabledPlugins?: Set<string>; manifests?: Record<string, { version?: string }> } }).plugins;
+		if (!plugins?.enabledPlugins?.has("moonsync")) return false;
+		const [major = 0, minor = 0, patch = 0] = (plugins.manifests?.moonsync?.version ?? "0").split(".").map(Number);
+		return major * 1e6 + minor * 1e3 + patch < 2 * 1e6 + 0 * 1e3 + 24;
 	}
 
 	private async readMoonsyncPath(): Promise<void> {
@@ -64,7 +67,7 @@ class BookBrowserSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 		if (this.plugin.moonsyncEnabled()) {
-			containerEl.createEl("p", { text: "MoonSync is enabled on this device, so it draws the Book Browser and this plugin does nothing here." });
+			containerEl.createEl("p", { text: "The MoonSync enabled here is older than 2.0.24 and draws the Book Browser itself, so this plugin does nothing. Update MoonSync to use this plugin instead." });
 		}
 		new Setting(containerEl)
 			.setName("Book Browser file")

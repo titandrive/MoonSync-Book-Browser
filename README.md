@@ -1,15 +1,15 @@
 # MoonSync Book Browser
 
-The Book Browser from [MoonSync](https://github.com/titandrive/Obsidian-MoonSync), for the devices that don't run MoonSync.
+Makes [MoonSync](https://github.com/titandrive/Obsidian-MoonSync)'s Book Browser look good.
 
-MoonSync syncs your books on one device and creates the `Book Browser` base. The base syncs to your other devices with the rest of your vault, but its extras are drawn by plugin code, so elsewhere it shows up as a plain base. Install this plugin on those devices to get them back:
+MoonSync syncs your books and creates the `Book Browser` base. On its own that's a plain base; this plugin adds the rest. Install it on every device you browse your books on, including phones, where MoonSync itself doesn't run:
 
 - A plain toolbar: the view tabs, search and sort
 - A search box that's always open; Ctrl+F puts the cursor in it, and the **Search books** command opens the Book Browser and its search from anywhere
 - Badges on each book's cover: its Hardcover status at the bottom and its highlight count in the top right
 - The Insights tab
 
-This plugin only reads your notes. It never syncs or writes anything, and it works on phones as well as desktops. Where MoonSync itself is enabled, it does nothing, since MoonSync already draws all of this.
+This plugin only reads your notes. It never syncs or writes anything, and it works on phones as well as desktops. It needs MoonSync 2.0.24 or later where both are enabled: earlier MoonSync versions drew the Book Browser themselves, and there this plugin does nothing.
 
 ## Settings
 
