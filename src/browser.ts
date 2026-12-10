@@ -8,6 +8,8 @@ import { App, Platform, Plugin, TFile, View, WorkspaceLeaf, debounce, normalizeP
 const BROWSER_CLASS = "moonsync-book-browser";
 const SEARCH_ITEM = "moonsync-search-item";
 const PLACEHOLDER = "Search books";
+/** What gets a haptic tick on phones: tabs, buttons, links, cards and table rows. */
+const TAPPABLE = "[data-view], button, a, [role='button'], .clickable-icon, .bases-toolbar-item, .bases-cards-item, .bases-tr";
 const STATUS_BADGE = "moonsync-card-status";
 const HIGHLIGHT_BADGE = "moonsync-card-highlights";
 
@@ -90,6 +92,12 @@ export class BookBrowser {
 				});
 				observer.observe(view.containerEl, { childList: true, subtree: true });
 				this.plugin.register(() => observer.disconnect());
+				// A short haptic tick on phones when tapping the view tabs, toolbar buttons, cards and table rows,
+				// as in CooklangPro's recipe browser (Obsidian routes navigator.vibrate to the device's haptics).
+				this.plugin.registerDomEvent(view.containerEl, "click", (evt: MouseEvent) => {
+					if (!Platform.isMobile || !this.isBrowser(view)) return;
+					if ((evt.target as HTMLElement | null)?.closest(TAPPABLE)) navigator.vibrate?.(10);
+				}, { capture: true });
 			}
 			this.sync(view);
 		}
