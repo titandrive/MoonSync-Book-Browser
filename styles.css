@@ -299,3 +299,48 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 }
 .moonsync-word-cover.is-empty { background: var(--background-modifier-border); }
 .moonsync-word-date { margin-left: auto; white-space: nowrap; }
+
+/* Words tab: Learning / Learned toggle, Learn and Undo buttons, learned badge. */
+.moonsync-words-bar { display: flex; padding: var(--size-4-3) var(--size-4-3) 0; }
+.moonsync-words-toggle {
+	display: inline-flex;
+	gap: 2px;
+	padding: 2px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-primary);
+}
+.moonsync-words-toggle button {
+	background: transparent;
+	box-shadow: none;
+	border: none;
+	height: auto;
+	padding: 4px 12px;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	border-radius: var(--radius-s);
+	gap: 6px;
+}
+.moonsync-words-toggle button:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.moonsync-words-toggle button.is-active { color: var(--text-normal); background: var(--background-modifier-active-hover); }
+.moonsync-words-count { color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.moonsync-word-action {
+	margin-left: auto;
+	height: auto;
+	padding: 2px 10px;
+	font-size: var(--font-ui-smaller);
+	gap: 4px;
+	align-self: center;
+}
+.moonsync-word-action-icon, .moonsync-word-learned-icon { display: inline-flex; }
+.moonsync-word-action-icon svg, .moonsync-word-learned-icon svg { width: 14px; height: 14px; }
+.moonsync-word-learned {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	color: var(--text-success, var(--color-green));
+	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+	align-self: center;
+}

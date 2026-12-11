@@ -8,7 +8,7 @@ MoonSync syncs your books and creates the `Book Browser` base. On its own that's
 - A search box that's always open; Ctrl+F puts the cursor in it, and the **Search books** command opens the Book Browser and its search from anywhere
 - Badges on each book's cover: its Hardcover status at the bottom and its highlight count in the top right
 - The Insights tab
-- The Words tab: a card per word from KOReader's Vocabulary builder (MoonSync 2.0.25 or later), with its definition, the sentence it came from and the book. Click a card to open the word, or the book to open its note
+- The Words tab: a card per word from KOReader's Vocabulary builder (MoonSync 2.0.25 or later), with its definition, the sentence it came from and the book. Click a card to open the word, or the book to open its note. A Learning / Learned toggle splits your words: **Learn** marks a word learned, and MoonSync then deletes it from KOReader's Vocabulary builder and from its book's Vocabulary section (the word's note stays, under Learned). **Undo** moves it back to Learning
 
 This plugin only reads your notes. It never syncs or writes anything, and it works on phones as well as desktops. It needs MoonSync 2.0.24 or later where both are enabled: earlier MoonSync versions drew the Book Browser themselves, and there this plugin does nothing.
 
