@@ -220,3 +220,82 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 .is-mobile .moonsync-book-browser .bases-toolbar .dj-base-tabs {
 	gap: 0;
 }
+
+/* The Words view: a card per vocabulary word, with its definition, the sentence it came from and the book. */
+.moonsync-words-host { overflow-y: auto; }
+.moonsync-words {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: var(--size-4-3);
+	padding: var(--size-4-4);
+	align-items: start;
+}
+.moonsync-words-empty { color: var(--text-muted); padding: var(--size-4-6) 0; grid-column: 1 / -1; }
+.moonsync-word-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	padding: var(--size-4-3) var(--size-4-4);
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-l);
+	cursor: var(--cursor);
+}
+.moonsync-word-card:hover { border-color: var(--background-modifier-border-hover); }
+.moonsync-word-card:focus-visible { box-shadow: 0 0 0 2px var(--interactive-accent); outline: none; }
+.moonsync-word-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5em; }
+.moonsync-word { font-family: var(--font-text-theme, var(--font-text)); font-size: 1.45em; font-weight: 600; line-height: 1.2; }
+.moonsync-word-phonetic { color: var(--text-muted); font-size: var(--font-ui-small); }
+.moonsync-word-pos {
+	font-size: var(--font-ui-smaller);
+	padding: 0.05em 0.6em;
+	border-radius: var(--radius-l);
+	background: hsla(var(--interactive-accent-hsl), 0.15);
+	color: var(--text-accent);
+}
+.moonsync-word-definition { font-size: var(--font-ui-medium); line-height: 1.5; }
+.moonsync-word-definition.is-missing { color: var(--text-faint); font-style: italic; }
+.moonsync-word-context {
+	font-family: var(--font-text-theme, var(--font-text));
+	font-size: var(--font-ui-small);
+	line-height: 1.55;
+	color: var(--text-muted);
+	border-left: 2px solid var(--background-modifier-border-hover);
+	padding-left: var(--size-4-2);
+}
+.moonsync-word-context mark {
+	background: var(--text-highlight-bg);
+	color: var(--text-normal);
+	border-radius: 3px;
+	padding: 0 2px;
+}
+.moonsync-word-foot {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-1);
+	padding-top: var(--size-4-2);
+	border-top: 1px solid var(--background-modifier-border);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+.moonsync-word-book {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	min-width: 0;
+	color: var(--text-muted);
+	text-decoration: none;
+}
+.moonsync-word-book:hover .moonsync-word-book-title { color: var(--text-accent); text-decoration: underline; }
+.moonsync-word-book-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moonsync-word-cover {
+	flex: none;
+	width: 20px;
+	height: 30px;
+	object-fit: cover;
+	border-radius: 2px;
+	box-shadow: 0 0 0 1px var(--background-modifier-border);
+}
+.moonsync-word-cover.is-empty { background: var(--background-modifier-border); }
+.moonsync-word-date { margin-left: auto; white-space: nowrap; }

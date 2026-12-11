@@ -3,6 +3,7 @@
 // always open, so Ctrl+F (Bases' own Find) and a click both land in it.
 
 import { BookInsightsView, INSIGHTS_VIEW } from "./insights";
+import { BookWordsView, WORDS_VIEW } from "./words";
 import { App, Platform, Plugin, TFile, View, WorkspaceLeaf, debounce, normalizePath, setIcon } from "obsidian";
 
 const BROWSER_CLASS = "moonsync-book-browser";
@@ -66,6 +67,14 @@ export class BookBrowser {
 				view: (name) => {
 					if ((controller.getQueryViewNames?.() ?? []).includes(name)) controller.selectView?.(name);
 				},
+			}),
+		});
+		// The Words tab: a card per word from KOReader's Vocabulary builder.
+		(this.plugin as unknown as { registerBasesView?: (type: string, spec: object) => void }).registerBasesView?.(WORDS_VIEW, {
+			name: "Words",
+			icon: "book-a",
+			factory: (controller: BasesController, containerEl: HTMLElement) => new BookWordsView(controller as never, containerEl, {
+				open: (file) => void this.app.workspace.getLeaf(false).openFile(file),
 			}),
 		});
 		this.plugin.addCommand({
