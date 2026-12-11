@@ -243,7 +243,19 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 }
 .moonsync-word-card:hover { border-color: var(--background-modifier-border-hover); }
 .moonsync-word-card:focus-visible { box-shadow: 0 0 0 2px var(--interactive-accent); outline: none; }
-.moonsync-word-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5em; }
+.moonsync-word-head { display: flex; align-items: baseline; gap: 0.5em; min-width: 0; }
+.moonsync-word-head .moonsync-word { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moonsync-word-head .moonsync-word-phonetic { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+.moonsync-word-head .moonsync-word-pos, .moonsync-word-head .moonsync-word-action, .moonsync-word-head .moonsync-word-learned { flex: none; }
+/* The Learn checkmark: a square button (mobile themes round buttons into pills). */
+.moonsync-word-action.is-icon {
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	justify-content: center;
+	border-radius: var(--radius-s);
+}
+.moonsync-word-action.is-icon .moonsync-word-action-icon svg { width: 18px; height: 18px; }
 .moonsync-word { font-family: var(--font-text-theme, var(--font-text)); font-size: 1.45em; font-weight: 600; line-height: 1.2; }
 .moonsync-word-phonetic { color: var(--text-muted); font-size: var(--font-ui-small); }
 .moonsync-word-pos {
@@ -263,11 +275,13 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 	border-left: 2px solid var(--background-modifier-border-hover);
 	padding-left: var(--size-4-2);
 }
-.moonsync-word-context mark {
-	background: var(--text-highlight-bg);
-	color: var(--text-normal);
-	border-radius: 3px;
-	padding: 0 2px;
+/* The marked word: no highlight box (a theme can pair light text with a light highlight), just the text in the
+   theme's accent color (the one on the selected tab). */
+.moonsync-words .moonsync-word-context mark {
+	background: none;
+	color: var(--text-accent);
+	font-weight: var(--font-semibold, 600);
+	padding: 0;
 }
 .moonsync-word-foot {
 	display: flex;

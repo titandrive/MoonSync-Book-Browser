@@ -15,6 +15,12 @@ type Frontmatter = Record<string, unknown>;
 
 const SIDE_KEY = "moonsync-words-side";
 
+/** Parts of speech, shortened when a long word, its pronunciation and the Learn button don't fit on one line. */
+const POS_SHORT: Record<string, string> = {
+	noun: "n", verb: "v", adjective: "adj", adverb: "adv", pronoun: "pron", preposition: "prep",
+	conjunction: "conj", interjection: "interj", abbreviation: "abbr", "transitive verb": "v", "intransitive verb": "v",
+};
+
 const isLearned = (fm: Frontmatter) => fm.learned === true || fm.learned === "true";
 
 const today = () => {
@@ -35,6 +41,22 @@ export class BookWordsView extends BasesView {
 	constructor(controller: QueryController, private el: HTMLElement, private actions: WordActions) {
 		super(controller);
 		el.addClass("moonsync-words-host");
+		// Card widths change with the pane and the screen: refit each card's top line when they do.
+		const observer = new ResizeObserver(() => this.fitHeads());
+		observer.observe(el);
+		this.register(() => observer.disconnect());
+	}
+
+	/** Each card's part of speech in full ("adjective"), or shortened ("adj") when the top line doesn't fit. */
+	private fitHeads(): void {
+		for (const head of Array.from(this.el.querySelectorAll<HTMLElement>(".moonsync-word-head"))) {
+			const pos = head.querySelector<HTMLElement>(".moonsync-word-pos");
+			if (!pos || !pos.dataset.short) continue;
+			pos.setText(pos.dataset.full ?? "");
+			const cut = Array.from(head.querySelectorAll<HTMLElement>(".moonsync-word, .moonsync-word-phonetic"))
+				.some((e) => e.scrollWidth > e.clientWidth + 1);
+			if (cut) pos.setText(pos.dataset.short);
+		}
 	}
 
 	private fm(file: TFile): Frontmatter {
@@ -81,6 +103,7 @@ export class BookWordsView extends BasesView {
 			return;
 		}
 		for (const file of shown) this.card(root, file);
+		window.requestAnimationFrame(() => this.fitHeads());
 	}
 
 	/** Learn (or Undo): MoonSync takes it from there on the next sync. */
@@ -108,14 +131,22 @@ export class BookWordsView extends BasesView {
 		const head = card.createDiv({ cls: "moonsync-word-head" });
 		head.createSpan({ cls: "moonsync-word", text: word });
 		if (text(fm.phonetic)) head.createSpan({ cls: "moonsync-word-phonetic", text: text(fm.phonetic) });
-		if (text(fm.part_of_speech)) head.createSpan({ cls: "moonsync-word-pos", text: text(fm.part_of_speech) });
+		const pos = text(fm.part_of_speech);
+		if (pos) {
+			const short = POS_SHORT[pos.toLowerCase()];
+			const el = head.createSpan({ cls: "moonsync-word-pos", text: pos });
+			if (short) {
+				el.dataset.full = pos;
+				el.dataset.short = short;
+			}
+		}
 		if (learned) {
 			const on = text(fm.learned_date);
 			const badge = head.createSpan({ cls: "moonsync-word-learned" });
 			setIcon(badge.createSpan({ cls: "moonsync-word-learned-icon" }), "check");
 			badge.appendText(on ? `Learned ${shortDate(on)}` : "Learned");
 		} else {
-			this.button(head, "Learn", "check", `Mark ${word} learned`, () => this.setLearned(file, true));
+			this.button(head, null, "check", `Mark ${word} learned`, () => this.setLearned(file, true)).addClass("is-icon");
 		}
 
 		const definition = text(fm.definition);
@@ -148,10 +179,10 @@ export class BookWordsView extends BasesView {
 	}
 
 	/** A button on a card that doesn't also open the word. */
-	private button(parent: HTMLElement, label: string, icon: string | null, aria: string, run: () => Promise<void>): HTMLElement {
+	private button(parent: HTMLElement, label: string | null, icon: string | null, aria: string, run: () => Promise<void>): HTMLElement {
 		const b = parent.createEl("button", { cls: "moonsync-word-action", attr: { "aria-label": aria } });
 		if (icon) setIcon(b.createSpan({ cls: "moonsync-word-action-icon" }), icon);
-		b.appendText(label);
+		if (label) b.appendText(label);
 		b.addEventListener("click", (e) => {
 			e.stopPropagation();
 			void run();
