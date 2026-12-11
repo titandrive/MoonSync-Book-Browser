@@ -243,8 +243,9 @@ export class BookInsightsView extends BasesView {
 		const decades = ranked(books.filter((b) => b.published !== null), (b) => [`${Math.floor(b.published! / 10) * 10}s`], 20)
 			.sort((a, b) => a.label.localeCompare(b.label));
 		if (decades.length > 1) this.bars(library.card("Published", "By decade"), decades);
-		const longest = books.filter((b) => b.pages).sort((a, b) => b.pages! - a.pages!).slice(0, 6);
-		if (longest.length) bookList(library.card("Longest"), longest.map((b) => ({ file: b.file, title: b.title, text: `${thousands(b.pages!)} pages` })), this.actions.open);
+		// The longest books you've read, not ones you only mean to (or gave up on).
+		const longest = finished.filter((b) => b.pages).sort((a, b) => b.pages! - a.pages!).slice(0, 6);
+		if (longest.length) bookList(library.card("Longest", "Finished books"), longest.map((b) => ({ file: b.file, title: b.title, text: `${thousands(b.pages!)} pages` })), this.actions.open);
 
 		// Highlights
 		const hl = section("Highlights");
