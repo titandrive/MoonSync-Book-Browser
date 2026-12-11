@@ -95,7 +95,8 @@ export class BookInsightsView extends BasesView {
 				author: text(fm.author),
 				status: statusOf(fm),
 				lastRead: time(fm.last_read),
-				pages: num(fm.page_count),
+				// Printed pages from Hardcover; a note's page_count can be KOReader's screen pages or another edition's.
+				pages: num(fm.hardcover_pages) ?? num(fm.page_count),
 				highlights: num(fm.highlights_count) ?? 0,
 				genres: list(fm.genres),
 				series: text(fm.series),
