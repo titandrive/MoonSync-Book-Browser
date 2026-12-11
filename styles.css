@@ -358,3 +358,7 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 	white-space: nowrap;
 	align-self: center;
 }
+
+/* The search box only on tabs worth searching (see SEARCH_VIEWS in browser.ts); on phones its whole row goes. */
+.moonsync-book-browser.moonsync-no-search .moonsync-search-item,
+.is-mobile .moonsync-book-browser.moonsync-no-search .bases-search-row { display: none; }

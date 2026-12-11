@@ -1,6 +1,6 @@
 {
 	"name": "moonsync-book-browser",
-	"version": "1.0.8",
+	"version": "1.0.9",
 	"description": "The Book Browser view for MoonSync notes on devices that don't run MoonSync",
 	"main": "main.js",
 	"scripts": {

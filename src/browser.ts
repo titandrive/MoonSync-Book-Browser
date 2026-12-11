@@ -9,6 +9,9 @@ import { App, Platform, Plugin, TFile, View, WorkspaceLeaf, debounce, normalizeP
 const BROWSER_CLASS = "moonsync-book-browser";
 const SEARCH_ITEM = "moonsync-search-item";
 const PLACEHOLDER = "Search books";
+/** The tabs with something to search through; the box is hidden on the others (Reading, Words, Insights...). */
+const SEARCH_VIEWS = new Set(["All books", "By author", "Table"]);
+const NO_SEARCH_CLASS = "moonsync-no-search";
 /** What gets a haptic tick on phones: tabs, buttons, links, cards and table rows. */
 const TAPPABLE = "[data-view], button, a, [role='button'], .clickable-icon, .bases-toolbar-item, .bases-cards-item, .bases-tr";
 const STATUS_BADGE = "moonsync-card-status";
@@ -32,7 +35,7 @@ interface BasesController {
 	updateSearchQuery?: (query: string) => void;
 	getQueryViewNames?: () => string[];
 	selectView?: (name: string) => void;
-	view?: { type?: string; items?: BasesCardItem[] };
+	view?: { type?: string; items?: BasesCardItem[]; config?: { name?: string } };
 }
 
 interface BasesCardItem {
@@ -129,6 +132,15 @@ export class BookBrowser {
 			return;
 		}
 		if (search.placeholder !== PLACEHOLDER) search.placeholder = PLACEHOLDER;
+		// Only the tabs worth searching show the box. Leaving one with a search typed clears it, so a hidden search
+		// never filters the next tab.
+		const name = view.controller?.view?.config?.name;
+		const searchable = !name || SEARCH_VIEWS.has(name);
+		el.toggleClass(NO_SEARCH_CLASS, !searchable);
+		if (!searchable && search.value) {
+			search.value = "";
+			view.controller?.updateSearchQuery?.("");
+		}
 		// Bases only listens while its own search is open; pass what's typed (and cleared) straight to the view.
 		if (!this.wired.has(search)) {
 			this.wired.add(search);
@@ -245,9 +257,13 @@ export class BookBrowser {
 		}
 		await this.app.workspace.revealLeaf(leaf);
 		this.app.workspace.setActiveLeaf(leaf, { focus: true });
+		// On a tab without search (Reading, Words...), go to All books, which has it.
+		const controller = (leaf.view as BasesLeafView).controller;
+		const name = controller?.view?.config?.name;
+		if (name && !SEARCH_VIEWS.has(name) && (controller?.getQueryViewNames?.() ?? []).includes("All books")) controller?.selectView?.("All books");
 		for (let i = 0; i < 20; i++) {
 			const input = leaf.view.containerEl.querySelector<HTMLInputElement>(`.${SEARCH_ITEM} input`);
-			if (input) {
+			if (input && input.offsetParent !== null) {
 				input.focus();
 				input.select();
 				return;
