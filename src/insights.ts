@@ -22,6 +22,8 @@ interface Book {
 	genres: string[];
 	series: string;
 	published: number | null;
+	/** Your Hardcover rating (0.5 to 5), or null. */
+	rating: number | null;
 }
 /** A bar. Clicking it runs `pick`, or else lists `files` to open one. */
 interface Row { label: string; value: number; text: string; files?: TFile[]; pick?: () => void }
@@ -30,6 +32,8 @@ interface Row { label: string; value: number; text: string; files?: TFile[]; pic
 export interface InsightActions {
 	open(file: TFile): void;
 	view(name: string): void;
+	/** Turn on a rating filter (see ratings.ts) and show the books it leaves. */
+	filter(rule: string): void;
 }
 
 const num = (v: unknown): number | null => {
@@ -101,6 +105,7 @@ export class BookInsightsView extends BasesView {
 				genres: list(fm.genres),
 				series: text(fm.series),
 				published: year(fm.published_date),
+				rating: (num(fm.hardcover_rating) ?? 0) > 0 ? Math.min(5, num(fm.hardcover_rating)!) : null,
 			};
 			const key = `${book.title}|${book.author}`.toLowerCase().replace(/[^a-z0-9|]+/g, "");
 			const had = byKey.get(key);
@@ -232,6 +237,30 @@ export class BookInsightsView extends BasesView {
 			bookList(readingSec.card("Recently finished"), recent.map((b) => ({ file: b.file, title: b.title, text: date(b.lastRead!) })), this.actions.open);
 		}
 
+		// Ratings, from Hardcover (hardcover_rating).
+		const ratingSec = section("Ratings");
+		const rated = books.filter((b) => b.rating !== null);
+		if (rated.length) {
+			const stars = (r: number) => "\u2605".repeat(Math.floor(r)) + (r % 1 ? "\u00BD" : "");
+			const avg = rated.reduce((t, b) => t + b.rating!, 0) / rated.length;
+			const fives = rated.filter((b) => b.rating === 5);
+			ratingSec.tile("Average rating", avg.toFixed(2), `out of 5`);
+			ratingSec.tile("Rated", String(rated.length), `of ${plural(books.length, "book")}`);
+			ratingSec.tile("5-star books", String(fives.length), undefined, fives.length ? () => this.actions.filter("hardcover_rating == 5") : undefined);
+			const levels = [...new Set(rated.map((b) => b.rating!))].sort((a, b) => b - a);
+			this.bars(ratingSec.card("Ratings", "From Hardcover"), levels.map((r) => {
+				const files = rated.filter((b) => b.rating === r).map((b) => b.file);
+				return { label: stars(r), value: files.length, text: String(files.length), files };
+			}));
+			const byAuthor = new Map<string, Book[]>();
+			for (const b of rated) if (b.author) byAuthor.set(b.author, [...(byAuthor.get(b.author) ?? []), b]);
+			const authorAvg = [...byAuthor].filter(([, bs]) => bs.length > 1)
+				.map(([label, bs]) => ({ label, avg: bs.reduce((t, b) => t + b.rating!, 0) / bs.length, files: bs.map((b) => b.file) }))
+				.sort((a, b) => b.avg - a.avg || b.files.length - a.files.length || a.label.localeCompare(b.label)).slice(0, 8)
+				.map((a) => ({ label: a.label, value: a.avg, text: a.avg.toFixed(1), files: a.files }));
+			if (authorAvg.length) this.bars(ratingSec.card("Top rated authors", "With more than one rated book"), authorAvg);
+		}
+
 		// Library
 		const library = section("Library");
 		const topAuthors = ranked(books, (b) => [b.author], 10);
@@ -263,7 +292,7 @@ export class BookInsightsView extends BasesView {
 			.map(([label, g]) => ({ label, value: g.n, text: String(g.n), files: g.files }));
 		if (authorRows.length) this.bars(hl.card("Highlights by author"), authorRows);
 
-		for (const s of [overview, readingSec, library, hl]) {
+		for (const s of [overview, readingSec, ratingSec, library, hl]) {
 			if (!s.el.querySelector(".moonsync-insights-tile, .moonsync-insights-card")) s.el.remove();
 		}
 	}

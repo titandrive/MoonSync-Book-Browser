@@ -79,6 +79,7 @@ export class BookBrowser {
 				view: (name) => {
 					if ((controller.getQueryViewNames?.() ?? []).includes(name)) controller.selectView?.(name);
 				},
+				filter: (rule) => void this.applyRule(controller as never, rule),
 			}),
 		});
 		// The Words tab: a card per word from KOReader's Vocabulary builder.
@@ -103,12 +104,11 @@ export class BookBrowser {
 	}
 
 	/** Sets (or, for null, clears) the rating filter, and shows All books, which it narrows. */
-	private async applyRule(view: BasesLeafView, rule: string | null): Promise<void> {
+	private async applyRule(controller: BasesLeafView["controller"], rule: string | null): Promise<void> {
 		const file = this.app.vault.getAbstractFileByPath(normalizePath(this.browserPath()));
 		if (!(file instanceof TFile)) return;
 		await setRatingRule(this.app, file, rule);
 		this.rule = rule;
-		const controller = view.controller;
 		if (rule && !RATING_VIEWS.includes(controller?.view?.config?.name ?? "") && (controller?.getQueryViewNames?.() ?? []).includes("All books")) {
 			controller?.selectView?.("All books");
 		}
@@ -132,7 +132,7 @@ export class BookBrowser {
 			if (!Platform.isMobile) button.createSpan({ cls: "text-button-label", text: "Filter" });
 			this.plugin.registerDomEvent(button, "click", (evt: MouseEvent) => {
 				const folder = normalizePath(this.browserPath()).split("/").slice(0, -1).join("/");
-				openRatingMenu(this.app, folder, this.rule, evt, (rule) => void this.applyRule(view, rule), view.controller?.view?.config?.name === "Finished");
+				openRatingMenu(this.app, folder, this.rule, evt, (rule) => void this.applyRule(view.controller, rule), view.controller?.view?.config?.name === "Finished");
 			});
 		}
 		if (item.parentElement !== search.parentElement || item.previousElementSibling !== search) search.after(item);
@@ -157,7 +157,7 @@ export class BookBrowser {
 			this.plugin.registerDomEvent(chip, "click", (e: MouseEvent) => {
 				e.preventDefault();
 				e.stopPropagation();
-				void this.applyRule(view, null);
+				void this.applyRule(view.controller, null);
 			});
 		}
 		const pad = `${chip.offsetLeft + chip.offsetWidth + 6}px`;
