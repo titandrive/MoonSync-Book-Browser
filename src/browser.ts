@@ -76,7 +76,7 @@ export class BookBrowser {
 			name: "Insights",
 			icon: "chart-bar",
 			factory: (controller: BasesController, containerEl: HTMLElement) => new BookInsightsView(controller as never, containerEl, {
-				open: (file) => void this.app.workspace.getLeaf(false).openFile(file),
+				open: (file, line) => void this.app.workspace.getLeaf(false).openFile(file, line === undefined ? undefined : { eState: { line } }),
 				view: (name) => {
 					if ((controller.getQueryViewNames?.() ?? []).includes(name)) controller.selectView?.(name);
 				},

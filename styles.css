@@ -434,3 +434,16 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 .moonsync-quotes-empty { color: var(--text-muted); padding: var(--size-4-4); }
 .moonsync-quotes-heading.is-link, .moonsync-quote-book { cursor: pointer; }
 .moonsync-quotes-heading.is-link:hover, .moonsync-quote-book:hover { text-decoration: underline; }
+
+/* Insights: a random highlight across the top, with its book's cover, title and author. */
+.moonsync-insights-quote { position: relative; display: flex; gap: var(--size-4-4); align-items: flex-start; margin-bottom: calc(var(--size-4-3) - var(--size-4-8)); padding: var(--size-4-4); padding-right: calc(var(--size-4-4) + 28px); background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-left: 3px solid var(--interactive-accent); border-radius: var(--radius-l); }
+.moonsync-insights-quote:empty { display: none; }
+.moonsync-insights-quote-cover { flex: none; width: 64px; aspect-ratio: 2 / 3; border-radius: var(--radius-s); overflow: hidden; cursor: pointer; }
+.moonsync-insights-quote-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.moonsync-insights-quote-body { min-width: 0; display: flex; flex-direction: column; gap: var(--size-4-1); }
+.moonsync-insights-quote-text { font-size: var(--font-ui-medium); line-height: 1.55; font-style: italic; white-space: pre-wrap; cursor: pointer; user-select: text; }
+.moonsync-insights-quote-note { color: var(--text-muted); font-size: var(--font-ui-small); }
+.moonsync-insights-quote-by { font-size: var(--font-ui-small); color: var(--text-muted); }
+.moonsync-insights-quote-title { color: var(--text-accent); font-weight: var(--font-semibold); cursor: pointer; }
+.moonsync-insights-quote-title:hover { text-decoration: underline; }
+.moonsync-insights-quote-again { position: absolute; top: var(--size-4-2); right: var(--size-4-2); }

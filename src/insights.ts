@@ -4,6 +4,7 @@
 // note) counts once, as its furthest-read copy.
 
 import { App, BasesView, Menu, QueryController, TFile, normalizePath, setIcon } from "obsidian";
+import { parseQuotes } from "./quotes";
 
 export const INSIGHTS_VIEW = "moonsync-insights";
 
@@ -30,7 +31,8 @@ interface Row { label: string; value: number; text: string; files?: TFile[]; pic
 
 /** What a click in the view can do: open a book, or switch to another view of the base. */
 export interface InsightActions {
-	open(file: TFile): void;
+	/** Open a note, at a line if given. */
+	open(file: TFile, line?: number): void;
 	view(name: string): void;
 	/** Turn on a rating filter (see ratings.ts) and show the books it leaves. */
 	filter(rule: string): void;
@@ -132,6 +134,9 @@ export class BookInsightsView extends BasesView {
 			root.createDiv({ cls: "moonsync-insights-empty", text: "No books match this view's search or filters." });
 			return;
 		}
+
+		// A random highlight from the books shown, across the top. Its arrows button picks another.
+		this.quoteCard(root.createDiv({ cls: "moonsync-insights-quote" }), books.filter((b) => b.highlights > 0));
 
 		const section = (title: string) => {
 			const sec = root.createDiv({ cls: "moonsync-insights-section" });
@@ -295,6 +300,46 @@ export class BookInsightsView extends BasesView {
 		for (const s of [overview, readingSec, ratingSec, library, hl]) {
 			if (!s.el.querySelector(".moonsync-insights-tile, .moonsync-insights-card")) s.el.remove();
 		}
+	}
+
+	private async quoteCard(card: HTMLElement, books: Book[]): Promise<void> {
+		// Pick a book (weighted by its highlights, so each highlight is as likely as any other), then a quote in it.
+		const all: { book: Book; quotes: ReturnType<typeof parseQuotes> }[] = [];
+		const total = books.reduce((n, b) => n + b.highlights, 0);
+		let quote: { book: Book; q: ReturnType<typeof parseQuotes>[number] } | null = null;
+		for (let tries = 0; tries < 5 && !quote && total > 0; tries++) {
+			let at = Math.random() * total;
+			const book = books.find((b) => (at -= b.highlights) < 0) ?? books[books.length - 1];
+			const quotes = parseQuotes(await this.app.vault.cachedRead(book.file));
+			all.push({ book, quotes });
+			if (quotes.length) quote = { book, q: quotes[Math.floor(Math.random() * quotes.length)] };
+		}
+		card.empty();
+		if (!quote) {
+			card.remove();
+			return;
+		}
+		const { book, q } = quote;
+		const url = coverUrl(this.app, book);
+		if (url) {
+			const pic = card.createDiv({ cls: "moonsync-insights-quote-cover" });
+			pic.createEl("img", { attr: { src: url, alt: "", loading: "lazy" } });
+			pic.addEventListener("click", () => this.actions.open(book.file));
+		}
+		const body = card.createDiv({ cls: "moonsync-insights-quote-body" });
+		const text = body.createDiv({ cls: "moonsync-insights-quote-text", text: q.text, attr: { role: "link", "aria-label": "Open at this quote" } });
+		text.addEventListener("click", () => {
+			if (!window.getSelection()?.toString()) this.actions.open(book.file, q.line);
+		});
+		if (q.note) body.createDiv({ cls: "moonsync-insights-quote-note", text: q.note });
+		const by = body.createDiv({ cls: "moonsync-insights-quote-by" });
+		const title = by.createSpan({ cls: "moonsync-insights-quote-title", text: book.title, attr: { role: "link" } });
+		title.addEventListener("click", () => this.actions.open(book.file));
+		if (book.author) by.createSpan({ text: ` \u00B7 ${book.author}` });
+		if (q.meta) body.createDiv({ cls: "moonsync-insights-muted", text: q.meta });
+		const again = card.createEl("button", { cls: "clickable-icon moonsync-insights-quote-again", attr: { "aria-label": "Another quote" } });
+		setIcon(again, "refresh-cw");
+		again.addEventListener("click", () => void this.quoteCard(card, books));
 	}
 
 	/** Bars that can be clicked: a row's `pick`, or else a menu of the row's books to open one. */
