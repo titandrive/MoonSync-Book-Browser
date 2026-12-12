@@ -2,9 +2,9 @@
 // note as a callout ("> [!quote] Chapter 3 • Mar 2, 2026") under a "... highlights" heading, with your note after a
 // "> **Note:**" line. This reads them back and shows them: a list of books on the left (a picker on narrow screens)
 // and the chosen book's quotes on the right, or every book's together. A search box finds a line in any book,
-// Random jumps to one, Copy copies it with the book and author, and clicking a quote opens the note at it.
+// Copy copies it with the book and author, and clicking a quote opens the note at it.
 
-import { BasesView, Notice, QueryController, TFile, setIcon } from "obsidian";
+import { BasesView, Menu, Notice, QueryController, TFile, setIcon } from "obsidian";
 
 export const QUOTES_VIEW = "moonsync-quotes";
 
@@ -143,9 +143,24 @@ export class BookQuotesView extends BasesView {
 			select.value = picked;
 			select.addEventListener("change", () => pick(select.value));
 		}
-		const search = side.createDiv({ cls: "search-input-container moonsync-quotes-search" });
+		const bar = side.createDiv({ cls: "moonsync-quotes-bar" });
+		const search = bar.createDiv({ cls: "search-input-container moonsync-quotes-search" });
 		const input = search.createEl("input", { type: "search", attr: { placeholder: "Search quotes", spellcheck: "false" } });
 		input.value = this.query;
+		// The order of the books: a small button beside the search box, with a menu.
+		const sortButton = bar.createEl("button", { cls: "clickable-icon moonsync-quotes-sort", attr: { "aria-label": "Sort books" } });
+		setIcon(sortButton, "arrow-up-down");
+		sortButton.addEventListener("click", (evt) => {
+			const menu = new Menu();
+			const option = (value: "count" | "title", title: string, icon: string) => menu.addItem((i) => i.setTitle(title).setIcon(icon)
+				.setChecked(this.sort === value).onClick(() => {
+					this.app.saveLocalStorage(SORT_KEY, value);
+					this.draw();
+				}));
+			option("count", "Most quotes first", "list-ordered");
+			option("title", "By title", "arrow-down-a-z");
+			menu.showAtMouseEvent(evt);
+		});
 		if (!narrow) {
 			const list = side.createDiv({ cls: "moonsync-quotes-books" });
 			const item = (path: string, label: string, count: number) => {
@@ -163,14 +178,6 @@ export class BookQuotesView extends BasesView {
 			};
 			item(ALL, "All books", total);
 			for (const b of books) item(b.file.path, b.label, b.quotes.length);
-			const sort = side.createEl("select", { cls: "dropdown moonsync-quotes-sort" });
-			sort.createEl("option", { value: "count", text: "Most quotes first" });
-			sort.createEl("option", { value: "title", text: "By title" });
-			sort.value = this.sort;
-			sort.addEventListener("change", () => {
-				this.app.saveLocalStorage(SORT_KEY, sort.value);
-				this.draw();
-			});
 		}
 
 		// Quotes
@@ -178,37 +185,31 @@ export class BookQuotesView extends BasesView {
 		const book = this.books.find((b) => b.file.path === picked) ?? null;
 		const head = main.createDiv({ cls: "moonsync-quotes-head" });
 		const heading = head.createDiv();
-		heading.createDiv({ cls: "moonsync-quotes-heading", text: book ? book.title : "All books" });
+		const title = heading.createDiv({ cls: "moonsync-quotes-heading", text: book ? book.title : "All books" });
+		// The book's title opens its note.
+		if (book) {
+			title.addClass("is-link");
+			title.setAttr("role", "link");
+			title.addEventListener("click", () => this.actions.open(book.file));
+		}
 		const sub = heading.createDiv({ cls: "moonsync-quotes-muted" });
-		const random = head.createEl("button", { cls: "moonsync-quotes-random", attr: { "aria-label": "Show a random quote" } });
-		setIcon(random.createSpan(), "shuffle");
-		if (!narrow) random.createSpan({ text: "Random" });
 		const list = main.createDiv({ cls: "moonsync-quotes-list" });
 
 		const scope = book ? [book] : books;
 		const fill = () => {
 			list.empty();
 			const q = this.query.toLowerCase();
-			const shown: HTMLElement[] = [];
 			let count = 0;
 			for (const b of scope) {
 				for (const quote of b.quotes) {
 					if (q && !quote.text.toLowerCase().includes(q) && !quote.note.toLowerCase().includes(q)) continue;
 					count++;
-					shown.push(this.quote(list, b, quote, !book));
+					this.quote(list, b, quote, !book);
 				}
 			}
 			const n = book ? book.quotes.length : total;
 			sub.setText([book?.author, q ? `${count} of ${n} highlights` : `${n} highlight${n === 1 ? "" : "s"}`].filter(Boolean).join(" · "));
 			if (!count) list.createDiv({ cls: "moonsync-quotes-empty", text: "No quotes match." });
-			random.disabled = !count;
-			random.onclick = () => {
-				if (!shown.length) return;
-				const target = shown[Math.floor(Math.random() * shown.length)];
-				list.querySelectorAll(".is-picked").forEach((n) => n.removeClass("is-picked"));
-				target.addClass("is-picked");
-				target.scrollIntoView({ block: "center", behavior: "smooth" });
-			};
 		};
 		fill();
 		list.scrollTop = keepScroll;
@@ -228,7 +229,13 @@ export class BookQuotesView extends BasesView {
 			note.createSpan({ text: quote.note });
 		}
 		const meta = card.createDiv({ cls: "moonsync-quote-meta" });
-		if (showBook) meta.createSpan({ cls: "moonsync-quote-book", text: book.label });
+		if (showBook) {
+			const link = meta.createSpan({ cls: "moonsync-quote-book", text: book.label, attr: { role: "link", "aria-label": `Open ${book.title}` } });
+			link.addEventListener("click", (e) => {
+				e.stopPropagation();
+				this.actions.open(book.file);
+			});
+		}
 		if (quote.meta) meta.createSpan({ text: quote.meta });
 		const copy = meta.createEl("button", { cls: "moonsync-quote-copy clickable-icon", attr: { "aria-label": "Copy quote" } });
 		setIcon(copy, "copy");

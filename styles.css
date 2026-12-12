@@ -415,11 +415,12 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 .moonsync-quotes-book-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .moonsync-quotes-count, .moonsync-quotes-muted { color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .moonsync-quotes-book.is-active .moonsync-quotes-count { color: var(--text-accent); }
-.moonsync-quotes-sort { width: 100%; }
+.moonsync-quotes-bar { display: flex; align-items: center; gap: var(--size-4-1); }
+.moonsync-quotes-bar .moonsync-quotes-search { flex: 1; min-width: 0; }
+.moonsync-quotes-sort { flex: none; }
 .moonsync-quotes-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .moonsync-quotes-head { display: flex; justify-content: space-between; align-items: center; gap: var(--size-4-2); padding-bottom: var(--size-4-2); border-bottom: 1px solid var(--background-modifier-border); }
 .moonsync-quotes-heading { font-weight: var(--font-semibold); font-size: var(--font-ui-large); }
-.moonsync-quotes-random { display: flex; align-items: center; gap: var(--size-4-1); flex: none; }
 .moonsync-quotes-list { flex: 1; overflow-y: auto; min-height: 0; padding: var(--size-4-2) 0 var(--size-4-8); }
 .moonsync-quote { border-left: 3px solid var(--interactive-accent); padding: var(--size-4-2) var(--size-4-3); margin: var(--size-4-2) 0; border-radius: 0 var(--radius-s) var(--radius-s) 0; cursor: pointer; user-select: text; }
 .moonsync-quote:hover { background: var(--background-modifier-hover); }
@@ -431,3 +432,5 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 .moonsync-quote-book { color: var(--text-accent); }
 .moonsync-quote-copy { padding: 2px; --icon-size: 14px; }
 .moonsync-quotes-empty { color: var(--text-muted); padding: var(--size-4-4); }
+.moonsync-quotes-heading.is-link, .moonsync-quote-book { cursor: pointer; }
+.moonsync-quotes-heading.is-link:hover, .moonsync-quote-book:hover { text-decoration: underline; }
