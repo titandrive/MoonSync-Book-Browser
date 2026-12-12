@@ -4,6 +4,7 @@
 
 import { BookInsightsView, INSIGHTS_VIEW } from "./insights";
 import { BookWordsView, WORDS_VIEW } from "./words";
+import { BookQuotesView, QUOTES_VIEW } from "./quotes";
 import { RATING_VIEWS, openRatingMenu, ratingOf, ratingRule, renderStars, ruleLabel, setRatingRule } from "./ratings";
 import { App, Platform, Plugin, TFile, View, WorkspaceLeaf, debounce, normalizePath, setIcon } from "obsidian";
 
@@ -88,6 +89,14 @@ export class BookBrowser {
 			icon: "book-a",
 			factory: (controller: BasesController, containerEl: HTMLElement) => new BookWordsView(controller as never, containerEl, {
 				open: (file) => void this.app.workspace.getLeaf(false).openFile(file),
+			}),
+		});
+		// The Quotes tab: your highlights, book by book or all together.
+		(this.plugin as unknown as { registerBasesView?: (type: string, spec: object) => void }).registerBasesView?.(QUOTES_VIEW, {
+			name: "Quotes",
+			icon: "quote",
+			factory: (controller: BasesController, containerEl: HTMLElement) => new BookQuotesView(controller as never, containerEl, {
+				open: (file, line) => void this.app.workspace.getLeaf(false).openFile(file, line === undefined ? undefined : { eState: { line } }),
 			}),
 		});
 		this.plugin.addCommand({

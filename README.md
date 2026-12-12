@@ -8,6 +8,7 @@ MoonSync syncs your books and creates the `Book Browser` base. On its own that's
 - A search box that's always open; Ctrl+F puts the cursor in it, and the **Search books** command opens the Book Browser and its search from anywhere
 - Badges on each book's cover: your Hardcover rating in stars at the bottom (its Hardcover status if you haven't rated it) and its highlight count in the top right
 - A rating filter on All books and Finished: 5 stars, 4 stars and up and so on, or Not rated. A chip in the search box shows the filter; tap it to clear it. Search shows on All books, Finished, By author and Table
+- A Quotes tab: your highlights, book by book (a list on the left, a picker on phones) or all together, with search across them, a Random button, Copy, and a click to open the note at the quote
 - A Ratings section on Insights: your average rating, how many books you've rated, your 5-star books (tap to filter to them), a chart of your ratings, and your top rated authors
 - The Insights tab
 - The Words tab: a card per word from KOReader's Vocabulary builder (MoonSync 2.0.25 or later), with its definition, the sentence it came from and the book. Click a card to open the word, or the book to open its note. A Learning / Learned toggle splits your words: **Learn** marks a word learned, and MoonSync then deletes it from KOReader's Vocabulary builder and from its book's Vocabulary section (the word's note stays, under Learned). **Undo** moves it back to Learning

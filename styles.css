@@ -139,8 +139,9 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 }
 
 /* Book Browser cards: Hardcover status at the bottom of the cover, highlight count top right. */
-.moonsync-book-browser .bases-cards-cover {
-	position: relative;
+/* Bases places the cover and each line itself, from these measurements: no gap between the title and the author. */
+.moonsync-book-browser .bases-cards-item {
+	gap: 2px;
 }
 
 .moonsync-card-badge {
@@ -399,3 +400,34 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 }
 .moonsync-filter-chip-x { display: inline-flex; --icon-size: 12px; }
 .moonsync-rating-menu .menu-item-title { white-space: nowrap; }
+
+/* Quotes tab: books on the left (a picker on narrow screens), their highlights on the right. */
+.moonsync-quotes-host { height: 100%; overflow: hidden; }
+.moonsync-quotes { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--size-4-4); height: 100%; padding: var(--size-4-3) var(--size-4-4); box-sizing: border-box; }
+.moonsync-quotes.is-narrow { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--size-4-2); padding: var(--size-4-2) var(--size-4-3); }
+.moonsync-quotes-side { display: flex; flex-direction: column; gap: var(--size-4-2); min-height: 0; }
+.moonsync-quotes-picker { width: 100%; }
+.moonsync-quotes-search input { width: 100%; }
+.moonsync-quotes-books { flex: 1; overflow-y: auto; min-height: 0; }
+.moonsync-quotes-book { display: flex; justify-content: space-between; gap: var(--size-4-2); padding: var(--size-4-1) var(--size-4-2); border-radius: var(--radius-s); font-size: var(--font-ui-small); cursor: pointer; }
+.moonsync-quotes-book:hover { background: var(--background-modifier-hover); }
+.moonsync-quotes-book.is-active { background: var(--background-modifier-active-hover); color: var(--text-accent); }
+.moonsync-quotes-book-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moonsync-quotes-count, .moonsync-quotes-muted { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.moonsync-quotes-book.is-active .moonsync-quotes-count { color: var(--text-accent); }
+.moonsync-quotes-sort { width: 100%; }
+.moonsync-quotes-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.moonsync-quotes-head { display: flex; justify-content: space-between; align-items: center; gap: var(--size-4-2); padding-bottom: var(--size-4-2); border-bottom: 1px solid var(--background-modifier-border); }
+.moonsync-quotes-heading { font-weight: var(--font-semibold); font-size: var(--font-ui-large); }
+.moonsync-quotes-random { display: flex; align-items: center; gap: var(--size-4-1); flex: none; }
+.moonsync-quotes-list { flex: 1; overflow-y: auto; min-height: 0; padding: var(--size-4-2) 0 var(--size-4-8); }
+.moonsync-quote { border-left: 3px solid var(--interactive-accent); padding: var(--size-4-2) var(--size-4-3); margin: var(--size-4-2) 0; border-radius: 0 var(--radius-s) var(--radius-s) 0; cursor: pointer; user-select: text; }
+.moonsync-quote:hover { background: var(--background-modifier-hover); }
+.moonsync-quote.is-picked { background: color-mix(in srgb, var(--interactive-accent) 15%, transparent); }
+.moonsync-quote-text { white-space: pre-wrap; line-height: 1.55; }
+.moonsync-quote-note { display: flex; gap: var(--size-4-1); margin-top: var(--size-4-1); color: var(--text-muted); font-size: var(--font-ui-small); }
+.moonsync-quote-note-icon { display: inline-flex; flex: none; --icon-size: 14px; padding-top: 2px; }
+.moonsync-quote-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--size-4-3); margin-top: var(--size-4-1); color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.moonsync-quote-book { color: var(--text-accent); }
+.moonsync-quote-copy { padding: 2px; --icon-size: 14px; }
+.moonsync-quotes-empty { color: var(--text-muted); padding: var(--size-4-4); }
