@@ -1,7 +1,7 @@
 {
 	"id": "moonsync-book-browser",
 	"name": "MoonSync Book Browser",
-	"version": "1.0.10",
+	"version": "1.0.11",
 	"minAppVersion": "1.10.0",
 	"description": "Makes MoonSync's Book Browser look good: toolbar search, card badges and an Insights tab.",
 	"author": "TitanDrive",

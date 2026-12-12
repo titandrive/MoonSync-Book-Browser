@@ -4,14 +4,17 @@
 
 import { BookInsightsView, INSIGHTS_VIEW } from "./insights";
 import { BookWordsView, WORDS_VIEW } from "./words";
+import { RATING_VIEWS, openRatingMenu, ratingOf, ratingRule, renderStars, ruleLabel, setRatingRule } from "./ratings";
 import { App, Platform, Plugin, TFile, View, WorkspaceLeaf, debounce, normalizePath, setIcon } from "obsidian";
 
 const BROWSER_CLASS = "moonsync-book-browser";
 const SEARCH_ITEM = "moonsync-search-item";
 const PLACEHOLDER = "Search books";
 /** The tabs with something to search through; the box is hidden on the others (Reading, Words, Insights...). */
-const SEARCH_VIEWS = new Set(["All books", "By author", "Table"]);
+const SEARCH_VIEWS = new Set(["All books", "Finished", "By author", "Table"]);
 const NO_SEARCH_CLASS = "moonsync-no-search";
+const FILTER_ITEM = "moonsync-filter-item";
+const CHIP = "moonsync-filter-chip";
 /** What gets a haptic tick on phones: tabs, buttons, links, cards and table rows. */
 const TAPPABLE = "[data-view], button, a, [role='button'], .clickable-icon, .bases-toolbar-item, .bases-cards-item, .bases-tr";
 const STATUS_BADGE = "moonsync-card-status";
@@ -47,6 +50,8 @@ export class BookBrowser {
 	private watched = new WeakSet<object>();
 	private wired = new WeakSet<HTMLElement>();
 	private focused = new WeakSet<object>();
+	/** The rating filter on All books, read from the browser base (see ratings.ts). */
+	private rule: string | null = null;
 
 	constructor(private plugin: Plugin, private browserPath: () => string) {}
 
@@ -59,7 +64,11 @@ export class BookBrowser {
 		this.plugin.registerEvent(this.app.workspace.on("layout-change", refresh));
 		this.plugin.registerEvent(this.app.workspace.on("active-leaf-change", refresh));
 		this.plugin.registerEvent(this.app.workspace.on("file-open", refresh));
-		this.app.workspace.onLayoutReady(() => this.refresh());
+		this.app.workspace.onLayoutReady(() => void this.readRule());
+		// The rating filter lives in the base: follow it when it changes (here, or synced from another device).
+		this.plugin.registerEvent(this.app.vault.on("modify", (file) => {
+			if (file.path === normalizePath(this.browserPath())) void this.readRule();
+		}));
 		this.plugin.register(() => this.clear());
 		// An Insights tab for the book browser: stats on the books it shows (Bases view types need Obsidian 1.10+).
 		(this.plugin as unknown as { registerBasesView?: (type: string, spec: object) => void }).registerBasesView?.(INSIGHTS_VIEW, {
@@ -85,6 +94,74 @@ export class BookBrowser {
 			name: "Search books",
 			callback: () => void this.searchBooks(),
 		});
+	}
+
+	private async readRule(): Promise<void> {
+		const file = this.app.vault.getAbstractFileByPath(normalizePath(this.browserPath()));
+		this.rule = file instanceof TFile ? ratingRule(await this.app.vault.cachedRead(file)) : null;
+		this.refresh();
+	}
+
+	/** Sets (or, for null, clears) the rating filter, and shows All books, which it narrows. */
+	private async applyRule(view: BasesLeafView, rule: string | null): Promise<void> {
+		const file = this.app.vault.getAbstractFileByPath(normalizePath(this.browserPath()));
+		if (!(file instanceof TFile)) return;
+		await setRatingRule(this.app, file, rule);
+		this.rule = rule;
+		const controller = view.controller;
+		if (rule && !RATING_VIEWS.includes(controller?.view?.config?.name ?? "") && (controller?.getQueryViewNames?.() ?? []).includes("All books")) {
+			controller?.selectView?.("All books");
+		}
+		this.refresh();
+	}
+
+	/** The Filter button, next to the search box (on phones, in its row), and the chip for a filter that's on. */
+	private placeFilter(view: BasesLeafView, on: boolean): void {
+		const el = view.containerEl;
+		const search = el.querySelector<HTMLElement>(`.${SEARCH_ITEM}`);
+		let item = el.querySelector<HTMLElement>(`.${FILTER_ITEM}`);
+		if (!on || !search) {
+			item?.remove();
+			el.querySelectorAll(`.${CHIP}`).forEach((n) => n.remove());
+			return;
+		}
+		if (!item) {
+			item = createDiv({ cls: `bases-toolbar-item ${FILTER_ITEM}` });
+			const button = item.createDiv({ cls: "text-icon-button", attr: { "aria-label": "Filter by rating", role: "button", tabindex: "0" } });
+			setIcon(button.createSpan({ cls: "text-button-icon" }), "filter");
+			if (!Platform.isMobile) button.createSpan({ cls: "text-button-label", text: "Filter" });
+			this.plugin.registerDomEvent(button, "click", (evt: MouseEvent) => {
+				const folder = normalizePath(this.browserPath()).split("/").slice(0, -1).join("/");
+				openRatingMenu(this.app, folder, this.rule, evt, (rule) => void this.applyRule(view, rule), view.controller?.view?.config?.name === "Finished");
+			});
+		}
+		if (item.parentElement !== search.parentElement || item.previousElementSibling !== search) search.after(item);
+		item.toggleClass("is-active", !!this.rule);
+		// The chip: what the filter shows, inside the search box on All books; tap it to clear.
+		const box = search.querySelector<HTMLElement>(".search-input-container");
+		const input = box?.querySelector<HTMLInputElement>("input");
+		let chip = box?.querySelector<HTMLElement>(`.${CHIP}`) ?? null;
+		const show = !!this.rule && RATING_VIEWS.includes(view.controller?.view?.config?.name ?? "");
+		if (!box || !input || !show) {
+			chip?.remove();
+			input?.style.removeProperty("padding-left");
+			return;
+		}
+		const label = ruleLabel(this.rule!);
+		if (chip?.dataset.label !== label) {
+			chip?.remove();
+			chip = box.createDiv({ cls: CHIP, attr: { role: "button", tabindex: "0", "aria-label": `Clear filter: ${label}` } });
+			chip.dataset.label = label;
+			chip.createSpan({ text: label });
+			setIcon(chip.createSpan({ cls: "moonsync-filter-chip-x" }), "x");
+			this.plugin.registerDomEvent(chip, "click", (e: MouseEvent) => {
+				e.preventDefault();
+				e.stopPropagation();
+				void this.applyRule(view, null);
+			});
+		}
+		const pad = `${chip.offsetLeft + chip.offsetWidth + 6}px`;
+		if (input.style.paddingLeft !== pad) input.style.paddingLeft = pad;
 	}
 
 	refresh(): void {
@@ -124,6 +201,7 @@ export class BookBrowser {
 		const on = this.isBrowser(view);
 		el.toggleClass(BROWSER_CLASS, on);
 		this.placeSearchBox(el, on);
+		this.placeFilter(view, on);
 		this.renderBadges(view, on);
 		const search = el.querySelector<HTMLInputElement>(`.${SEARCH_ITEM} input, .bases-search-row input`);
 		if (!search) return;
@@ -200,9 +278,22 @@ export class BookBrowser {
 			const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
 			const status = STATUS_BADGES[String(fm?.hardcover_status ?? "")];
 			const count = Number(fm?.highlights_count) || 0;
-			this.badge(cover, STATUS_BADGE, status ? status[0] : "", status ? status[1] : "");
+			// Your rating, when you've given one, takes the status badge's place.
+			const rating = ratingOf(fm);
+			if (rating) this.starBadge(cover, rating);
+			else this.badge(cover, STATUS_BADGE, status ? status[0] : "", status ? status[1] : "");
 			this.badge(cover, HIGHLIGHT_BADGE, count > 0 ? String(count) : "", "highlighter", `${count} highlight${count === 1 ? "" : "s"}`);
 		}
+	}
+
+	private starBadge(cover: HTMLElement, rating: number): void {
+		const key = `rating:${rating}`;
+		let badge = cover.querySelector<HTMLElement>(`:scope > .${STATUS_BADGE}`);
+		if (badge?.dataset.text === key) return;
+		badge?.remove();
+		badge = cover.createDiv({ cls: `moonsync-card-badge ${STATUS_BADGE} moonsync-card-rating`, attr: { "aria-label": `Rated ${rating} of 5` } });
+		badge.dataset.text = key;
+		renderStars(badge, rating);
 	}
 
 	private badge(cover: HTMLElement, cls: string, text: string, icon: string, label?: string): void {
@@ -276,7 +367,7 @@ export class BookBrowser {
 		for (const leaf of this.app.workspace.getLeavesOfType("bases")) {
 			const el = leaf.view.containerEl;
 			this.placeSearchBox(el, false);
-			el.querySelectorAll(`.${STATUS_BADGE}, .${HIGHLIGHT_BADGE}`).forEach((n) => n.remove());
+			el.querySelectorAll(`.${STATUS_BADGE}, .${HIGHLIGHT_BADGE}, .${FILTER_ITEM}, .${CHIP}`).forEach((n) => n.remove());
 			el.removeClass(BROWSER_CLASS);
 			const search = el.querySelector<HTMLInputElement>(".bases-search-row input");
 			if (search?.placeholder === PLACEHOLDER) search.placeholder = "Find...";

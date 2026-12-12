@@ -1,7 +1,7 @@
 /* MoonSync Book Browser: the Book Browser's toolbar, search box, card badges and Insights tab. Kept in step with MoonSync's own styles. */
 
-/* The book browser keeps a plain toolbar: view tabs, Sort and Search. Its views do the filtering and grouping, so
-   Bases' Filter, Properties, Group, Display, New and result-count buttons go, and cards drop their property labels.
+/* The book browser keeps a plain toolbar: view tabs, Search and Filter. Its views do the filtering and grouping, so
+   Bases' Filter, Properties, Group, Display, New, Sort and result-count buttons go, and cards drop their property labels.
    With Daily Journal's view tabs showing, Bases' own views button repeats them, so it goes too. */
 .moonsync-book-browser :is(
 	.bases-toolbar-filter-menu,
@@ -10,6 +10,7 @@
 	.bases-toolbar-display-menu,
 	.bases-toolbar-new-item-menu,
 	.bases-toolbar-results-menu,
+	.bases-toolbar-sort-menu,
 	.bases-cards-label
 ),
 .moonsync-book-browser .bases-toolbar:has(.dj-base-tabs) .bases-toolbar-views-menu {
@@ -363,4 +364,38 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 
 /* The search box only on tabs worth searching (see SEARCH_VIEWS in browser.ts); on phones its whole row goes. */
 .moonsync-book-browser.moonsync-no-search .moonsync-search-item,
-.is-mobile .moonsync-book-browser.moonsync-no-search .bases-search-row { display: none; }
+.moonsync-book-browser.moonsync-no-search .moonsync-filter-item,
+.is-mobile .moonsync-book-browser.moonsync-no-search .bases-search-row { display: none !important; }
+
+/* Ratings: stars on the cover in the status badge's place, the Filter button and menu, and the filter chip. */
+.moonsync-card-rating { gap: 1px; padding: 0.25em 0.5em; }
+.moonsync-star { display: inline-flex; color: var(--color-yellow); --icon-size: 12px; --icon-stroke: 2px; }
+.moonsync-star svg { fill: currentColor; }
+.moonsync-filter-item .text-icon-button { display: flex; align-items: center; gap: var(--size-4-1); }
+.moonsync-filter-item.is-active .text-icon-button { color: var(--text-accent); }
+.is-mobile .moonsync-book-browser .bases-search-row .moonsync-filter-item { flex: none; margin-left: var(--size-4-2); }
+.moonsync-star-filter { display: inline-flex; gap: 2px; }
+.moonsync-star-filter-star { display: inline-flex; cursor: pointer; color: var(--text-faint); }
+.moonsync-star-filter-star.is-filled { color: var(--color-yellow); }
+.moonsync-star-filter-star.is-filled svg { fill: currentColor; }
+.moonsync-star-filter-star.is-empty { opacity: 0.4; cursor: default; }
+.moonsync-book-browser .search-input-container { position: relative; }
+.moonsync-filter-chip {
+	position: absolute;
+	left: 28px;
+	top: 50%;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 1px 8px;
+	border-radius: var(--radius-l);
+	background: color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+	color: var(--text-accent);
+	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+	cursor: pointer;
+	z-index: 1;
+}
+.moonsync-filter-chip-x { display: inline-flex; --icon-size: 12px; }
+.moonsync-rating-menu .menu-item-title { white-space: nowrap; }
