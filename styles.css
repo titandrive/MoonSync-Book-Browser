@@ -402,7 +402,7 @@ body:not(.is-mobile) .moonsync-book-browser .bases-search-row {
 .moonsync-rating-menu .menu-item-title { white-space: nowrap; }
 
 /* Quotes tab: books on the left (a picker on narrow screens), their highlights on the right. */
-.moonsync-quotes-host { height: 100%; overflow: hidden; }
+.moonsync-quotes-host:has(> .moonsync-quotes) { height: 100%; overflow: hidden; }
 .moonsync-quotes { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--size-4-4); height: 100%; padding: var(--size-4-3) var(--size-4-4); box-sizing: border-box; }
 .moonsync-quotes.is-narrow { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--size-4-2); padding: var(--size-4-2) var(--size-4-3); }
 .moonsync-quotes-side { display: flex; flex-direction: column; gap: var(--size-4-2); min-height: 0; }

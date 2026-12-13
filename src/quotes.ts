@@ -61,7 +61,10 @@ export class BookQuotesView extends BasesView {
 
 	constructor(controller: QueryController, private el: HTMLElement, private actions: QuoteActions) {
 		super(controller);
+		// Quotes fill the pane and scroll in their own columns, so the pane itself doesn't scroll. Bases can hand the
+		// same element to the next tab: take the class off when this view goes, or that tab can't scroll.
 		el.addClass("moonsync-quotes-host");
+		this.register(() => el.removeClass("moonsync-quotes-host"));
 		let narrow: boolean | null = null;
 		const observer = new ResizeObserver(() => {
 			const now = el.clientWidth > 0 && el.clientWidth < NARROW;
